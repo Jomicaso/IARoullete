@@ -23,6 +23,16 @@ import {
 
 const STATE_KEY = "ia_roulette_state";
 const STRATEGY_VERSION = "columns-dozens-5-v3";
+const ENTRY_SIGNAL_MARKUP = {
+  inline_keyboard: [
+    [
+      {
+        text: "Abrir XXXtreme Lightning Roulette",
+        url: "https://r8d2k6mb.com/live-casino/192144",
+      },
+    ],
+  ],
+};
 
 type PerformanceRecord = {
   market: StrategyMarket;
@@ -215,6 +225,7 @@ async function flushTelegramOutbox(limit = 6) {
         chat_id: item.chat_id,
         text: item.message,
         parse_mode: "HTML",
+        reply_markup: item.event_key.endsWith(":strategy") ? ENTRY_SIGNAL_MARKUP : undefined,
       });
       await supabaseAdmin
         .from("telegram_alert_outbox")
@@ -251,8 +262,7 @@ function entrySignalMessage(entryLabel: string, hora: string) {
     `🚨 <b>SINAL</b>\n` +
     `🎯 <b>ENTRAR: ${entryLabel.toUpperCase()}</b>\n` +
     `🔁 Até ${MAX_GALES} gales\n` +
-    `🕒 ${hora}\n` +
-    `<a href="https://r8d2k6mb.com/live-casino/192144">Abrir XXXtreme Lightning Roulette</a>` +
+    `🕒 ${hora}` +
     affiliateLinks()
   );
 }

@@ -253,6 +253,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
             statsCommand: "/stats",
             detailedSignalRetention: RECENT_SIGNAL_COUNT,
             statsPeriodDays: STATS_DAYS,
+            entrySignalLink: "button",
             galePlanDailyBalance: true,
             dailyBankrollEuros: DAILY_BANKROLL,
             galeStakesPerOption: GALE_STAKES_PER_OPTION,
