@@ -246,6 +246,17 @@ async function flushTelegramOutbox(limit = 6) {
   }
 }
 
+function entrySignalMessage(entryLabel: string, hora: string) {
+  return (
+    `🚨 <b>SINAL</b>\n` +
+    `🎯 <b>ENTRAR: ${entryLabel.toUpperCase()}</b>\n` +
+    `🔁 Até ${MAX_GALES} gales\n` +
+    `🕒 ${hora}\n` +
+    `<a href="https://r8d2k6mb.com/live-casino/192144">Abrir XXXtreme Lightning Roulette</a>` +
+    affiliateLinks()
+  );
+}
+
 async function processSpin(
   spins: Spin[],
   index: number,
@@ -338,15 +349,7 @@ async function processSpin(
     const selection = `exclude:${streak.column}`;
     const entryLabel = strategyEntryLabel("columns", selection);
     console.info(`column streak ready column=${streak.column} count=${streak.count}`);
-    if (deliver)
-      await broadcast(
-        `${spin.id}:strategy`,
-        `🚨 <b>SINAL</b>\n` +
-          `🎯 <b>ENTRAR: ${entryLabel.toUpperCase()}</b>\n` +
-          `🔁 Até ${MAX_GALES} gales\n` +
-          `🕒 ${hora}` +
-          affiliateLinks(),
-      );
+    if (deliver) await broadcast(`${spin.id}:strategy`, entrySignalMessage(entryLabel, hora));
     state.betActive = true;
     state.betMarket = "columns";
     state.betSelection = selection;
@@ -363,15 +366,7 @@ async function processSpin(
     const selection = `exclude:${dozenStreak.dozen}`;
     const entryLabel = strategyEntryLabel("dozens", selection);
     console.info(`dozen streak ready dozen=${dozenStreak.dozen} count=${dozenStreak.count}`);
-    if (deliver)
-      await broadcast(
-        `${spin.id}:strategy`,
-        `🚨 <b>SINAL</b>\n` +
-          `🎯 <b>ENTRAR: ${entryLabel.toUpperCase()}</b>\n` +
-          `🔁 Até ${MAX_GALES} gales\n` +
-          `🕒 ${hora}` +
-          affiliateLinks(),
-      );
+    if (deliver) await broadcast(`${spin.id}:strategy`, entrySignalMessage(entryLabel, hora));
     state.betActive = true;
     state.betMarket = "dozens";
     state.betSelection = selection;
