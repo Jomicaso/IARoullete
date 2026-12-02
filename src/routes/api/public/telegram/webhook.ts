@@ -7,6 +7,7 @@ import {
   GALE_STAKES_PER_OPTION,
   telegramCall,
 } from "@/lib/roulette";
+import { RECENT_SIGNAL_COUNT, STATS_DAYS, statsDays } from "@/lib/stats-period";
 
 function expectedSecret() {
   const explicitSecret = process.env["TELEGRAM_WEBHOOK_SECRET"];
@@ -45,10 +46,6 @@ type PerformanceRecord = {
 
 const DAILY_BANKROLL = 100;
 
-function lisbonDay() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Lisbon" });
-}
-
 function strategyStats(label: string, market: string, records: PerformanceRecord[]) {
   const rows = records.filter((record) => record.market === market);
   const greens = rows.filter((record) => record.green === true);
@@ -69,22 +66,24 @@ function euro(value: number, signed = false) {
   return `${sign}${normalized.toFixed(2).replace(".", ",")} €`;
 }
 
-function galePlanStats(records: PerformanceRecord[]) {
-  const financialRecords = records.filter(
-    (record) => typeof record.galePlanStaked === "number" && typeof record.galePlanNet === "number",
-  );
-  const totals = financialRecords.reduce(
+function galePlanTotals(records: PerformanceRecord[]) {
+  return records.reduce(
     (acc, record) => {
-      const staked = record.galePlanStaked ?? 0;
-      const net = record.galePlanNet ?? 0;
-      acc.staked += staked;
+      const { galePlanStaked, galePlanNet: net } = record;
+      if (typeof galePlanStaked !== "number" || typeof net !== "number") return acc;
+      acc.count += 1;
+      acc.staked += galePlanStaked;
       acc.net += net;
       if (net > 0) acc.profits += net;
       if (net < 0) acc.losses += Math.abs(net);
       return acc;
     },
-    { staked: 0, profits: 0, losses: 0, net: 0 },
+    { count: 0, staked: 0, profits: 0, losses: 0, net: 0 },
   );
+}
+
+function galePlanStats(records: PerformanceRecord[]) {
+  const totals = galePlanTotals(records);
 
   return (
     `<b>PLANO COM GALE, SEM ZERO</b>\n` +
@@ -97,13 +96,38 @@ function galePlanStats(records: PerformanceRecord[]) {
     `Lucros: +${euro(totals.profits)} | Prejuízos: -${euro(totals.losses)}\n` +
     `Saldo das apostas: <b>${euro(totals.net, true)}</b>\n` +
     `Banca atual: <b>${euro(DAILY_BANKROLL + totals.net)}</b>\n` +
-    `<i>Sinais contabilizados neste plano: ${financialRecords.length}</i>`
+    `<i>Sinais contabilizados neste plano: ${totals.count}</i>`
+  );
+}
+
+function weeklyStats(days: string[], records: PerformanceRecord[]) {
+  const dayRows = days.map((day) => {
+    const rows = records.filter((record) => record.day === day);
+    const greens = rows.filter((record) => record.green === true).length;
+    const reds = rows.filter((record) => record.green === false).length;
+    const { count, net } = galePlanTotals(rows);
+    const date = `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+    const detail = rows.length
+      ? `GREEN ${greens} | RED ${reds} | Saldo ${count ? euro(net, true) : "—"}`
+      : "Sem sinais registados";
+    return { greens, reds, line: `<b>${date}</b> • ${detail}` };
+  });
+  const { count, net } = galePlanTotals(records);
+  const greens = dayRows.reduce((total, row) => total + row.greens, 0);
+  const reds = dayRows.reduce((total, row) => total + row.reds, 0);
+
+  return (
+    `<b>ÚLTIMOS ${STATS_DAYS} DIAS (INCLUI HOJE)</b>\n` +
+    `${dayRows.map((row) => row.line).join("\n")}\n` +
+    `<b>Total</b> • GREEN ${greens} | RED ${reds} | Saldo ${count ? euro(net, true) : "—"}\n` +
+    `<i>Hora de Lisboa. Saldo simulado com base nos sinais registados no plano com gale.</i>`
   );
 }
 
 function statsMessage(records: PerformanceRecord[]) {
-  const today = lisbonDay();
-  const todayRecords = records.filter((record) => record.day === today);
+  const days = statsDays();
+  const todayRecords = records.filter((record) => record.day === days[0]);
+  const weekRecords = records.filter((record) => record.day && days.includes(record.day));
   const greens = todayRecords.filter((record) => record.green === true).length;
   const reds = todayRecords.filter((record) => record.green === false).length;
   const accuracy =
@@ -116,7 +140,7 @@ function statsMessage(records: PerformanceRecord[]) {
     `<b>TOTAL</b>\n` +
     `Sinais: ${todayRecords.length} | 🟢 ${greens} | 🔴 ${reds} | Acerto: ${accuracy}\n\n` +
     `${galePlanStats(todayRecords)}\n\n` +
-    `<i>Dados detalhados recolhidos desde a ativação desta função.</i>`
+    weeklyStats(days, weekRecords)
   );
 }
 
@@ -227,7 +251,8 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
           ok: database === "ready" && telegram === "ready",
           features: {
             statsCommand: "/stats",
-            detailedSignalRetention: 500,
+            detailedSignalRetention: RECENT_SIGNAL_COUNT,
+            statsPeriodDays: STATS_DAYS,
             galePlanDailyBalance: true,
             dailyBankrollEuros: DAILY_BANKROLL,
             galeStakesPerOption: GALE_STAKES_PER_OPTION,
@@ -316,7 +341,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
                 text:
                   `IARoullete ligada. O bot procura ${ENTRY_STREAK} resultados seguidos na mesma coluna ou ${DOZEN_ENTRY_STREAK} na mesma dúzia e indica a entrada nas outras duas opções, sem cobertura do zero e até 3 gales.\n\n` +
                   "A análise acompanha resultados ao vivo; a taxa de acerto não é garantida.\n\n" +
-                  "Envie /stats para consultar as estatísticas de hoje." +
+                  "Envie /stats para consultar as estatísticas de hoje e dos últimos sete dias." +
                   affiliateLinks(),
                 parse_mode: "HTML",
               });
@@ -384,7 +409,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
           text:
             `IARoullete ligada! O bot procura ${ENTRY_STREAK} resultados seguidos na mesma coluna ou ${DOZEN_ENTRY_STREAK} na mesma dúzia e indica a entrada nas outras duas opções, sem cobertura do zero e até 3 gales.\n\n` +
             "A análise acompanha resultados ao vivo; a taxa de acerto não é garantida.\n\n" +
-            "Envie /stats para consultar as estatísticas de hoje.\n" +
+            "Envie /stats para consultar as estatísticas de hoje e dos últimos sete dias.\n" +
             "Envie /stop para desligar." +
             affiliateLinks(),
           parse_mode: "HTML",

@@ -13,6 +13,7 @@ import {
   telegramCall,
   type Spin,
 } from "@/lib/roulette";
+import { lisbonDay, RECENT_SIGNAL_COUNT, statsDays } from "@/lib/stats-period";
 import {
   strategyEntryLabel,
   strategySequenceReturn,
@@ -96,7 +97,7 @@ function lisbon() {
     hour: "2-digit",
     minute: "2-digit",
   });
-  const day = now.toLocaleDateString("en-CA", { timeZone: "Europe/Lisbon" });
+  const day = lisbonDay(now);
   return { hora, day };
 }
 
@@ -146,9 +147,7 @@ async function saveState(state: State) {
 
 function recordPerformance(state: State, spin: Spin, green: boolean) {
   const finishedAt = spin.settledAt || new Date().toISOString();
-  const day = new Date(finishedAt).toLocaleDateString("en-CA", {
-    timeZone: "Europe/Lisbon",
-  });
+  const day = lisbonDay(new Date(finishedAt));
   const galePlan = galePlanOutcome(state.gale, green);
   state.performanceRecords.push({
     market: state.betMarket,
@@ -171,7 +170,11 @@ function recordPerformance(state: State, spin: Spin, green: boolean) {
     galePlanStaked: galePlan.staked,
     galePlanNet: galePlan.net,
   });
-  state.performanceRecords = state.performanceRecords.slice(-500);
+  const recentDays = new Set(statsDays());
+  state.performanceRecords = state.performanceRecords.filter(
+    (record, index, records) =>
+      index >= records.length - RECENT_SIGNAL_COUNT || recentDays.has(record.day),
+  );
 }
 
 async function getActiveSubscribers() {

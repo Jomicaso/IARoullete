@@ -14,7 +14,8 @@ de resultados na mesma coluna ou dúzia em tempo real.
 - Mantém a contagem diária de GREEN e RED no horário de Lisboa.
 - Envia os avisos, a entrada e os resultados para o Telegram.
 - O comando `/stats` separa colunas e dúzias por GREEN direto, G1, G2, G3 e RED, e calcula uma banca diária de €100 com a progressão €1, €3, €9 e €27 em cada opção, sem aposta no zero.
-- Conserva os últimos 500 sinais detalhados para comparação.
+- O `/stats` também mostra os GREEN, RED e o saldo simulado de cada um dos últimos sete dias, incluindo hoje, com o total do período.
+- Conserva os últimos 500 sinais detalhados e todos os registos dos últimos sete dias.
 
 A roleta é aleatória e o resultado seguinte não pode ser garantido.
 
