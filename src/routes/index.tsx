@@ -103,8 +103,8 @@ function Index() {
           const unit = columnReady ? "colunas" : "dúzias";
           const entryLabel = `${selected[0]}ª e ${selected[1]}ª ${unit}`;
           const patternLabel = columnReady
-            ? `Cinco resultados seguidos na coluna ${streak.column}`
-            : `Cinco resultados seguidos na ${dozenStreak.dozen}ª dúzia`;
+            ? `${ENTRY_STREAK} resultados seguidos na coluna ${streak.column}`
+            : `${DOZEN_ENTRY_STREAK} resultados seguidos na ${dozenStreak.dozen}ª dúzia`;
           const label = `Entrada: ${entryLabel}`;
           const item: AlertItem = {
             id: head.id,
@@ -149,8 +149,8 @@ function Index() {
   const activeMarket = columnReady ? "colunas" : "dúzias";
   const entryLabel = `${selectedGroups[0]}ª e ${selectedGroups[1]}ª ${activeMarket}`;
   const activePattern = columnReady
-    ? `Cinco resultados seguidos na coluna ${streak.column}`
-    : `Cinco resultados seguidos na ${dozenStreak.dozen}ª dúzia`;
+    ? `${ENTRY_STREAK} resultados seguidos na coluna ${streak.column}`
+    : `${DOZEN_ENTRY_STREAK} resultados seguidos na ${dozenStreak.dozen}ª dúzia`;
 
   return (
     <main className="min-h-screen bg-background px-4 py-6 text-foreground">
@@ -189,9 +189,9 @@ function Index() {
           <p className="text-xs uppercase tracking-[0.2em] text-primary">Ao vivo · Evolution</p>
           <h1 className="mt-1 text-2xl font-bold leading-tight">IARoullete — Padrões de Jogo</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Procura cinco resultados seguidos na mesma coluna ou na mesma dúzia e indica a entrada
-            nas outras duas opções, sem aposta no zero e até três gales. O padrão não garante o
-            próximo resultado.
+            Procura {ENTRY_STREAK} resultados seguidos na mesma coluna ou {DOZEN_ENTRY_STREAK} na
+            mesma dúzia e indica a entrada nas outras duas opções, sem aposta no zero e até três
+            gales. O padrão não garante o próximo resultado.
           </p>
         </header>
 

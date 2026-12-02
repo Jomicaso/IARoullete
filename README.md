@@ -8,7 +8,7 @@ de resultados na mesma coluna ou dúzia em tempo real.
 - Envia pré-alertas quando aparecem 2, 3 e 4 resultados seguidos na mesma coluna ou dúzia.
 - Emite o sinal apenas no quinto resultado consecutivo nessa coluna.
 - Indica a entrada nas outras duas colunas, sem cobertura do zero.
-- Emite também um sinal após cinco resultados consecutivos na mesma dúzia.
+- Emite também um sinal após seis resultados consecutivos na mesma dúzia.
 - Nesse sinal, indica a entrada nas outras duas dúzias, sem cobertura do zero.
 - Acompanha cada entrada, até 3 gales, GREEN e RED em tempo real.
 - Mantém a contagem diária de GREEN e RED no horário de Lisboa.

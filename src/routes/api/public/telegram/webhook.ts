@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createHash, timingSafeEqual } from "crypto";
-import { affiliateLinks, GALE_STAKES_PER_OPTION, telegramCall } from "@/lib/roulette";
+import {
+  affiliateLinks,
+  DOZEN_ENTRY_STREAK,
+  ENTRY_STREAK,
+  GALE_STAKES_PER_OPTION,
+  telegramCall,
+} from "@/lib/roulette";
 
 function expectedSecret() {
   const explicitSecret = process.env["TELEGRAM_WEBHOOK_SECRET"];
@@ -308,7 +314,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
               await telegramCall("sendMessage", {
                 chat_id: chatId,
                 text:
-                  "IARoullete ligada. O bot procura 5 resultados seguidos na mesma coluna ou na mesma dúzia e indica a entrada nas outras duas opções, sem cobertura do zero e até 3 gales.\n\n" +
+                  `IARoullete ligada. O bot procura ${ENTRY_STREAK} resultados seguidos na mesma coluna ou ${DOZEN_ENTRY_STREAK} na mesma dúzia e indica a entrada nas outras duas opções, sem cobertura do zero e até 3 gales.\n\n` +
                   "A análise acompanha resultados ao vivo; a taxa de acerto não é garantida.\n\n" +
                   "Envie /stats para consultar as estatísticas de hoje." +
                   affiliateLinks(),
@@ -376,7 +382,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
         await telegramCall("sendMessage", {
           chat_id: chatId,
           text:
-            "IARoullete ligada! O bot procura 5 resultados seguidos na mesma coluna ou na mesma dúzia e indica a entrada nas outras duas opções, sem cobertura do zero e até 3 gales.\n\n" +
+            `IARoullete ligada! O bot procura ${ENTRY_STREAK} resultados seguidos na mesma coluna ou ${DOZEN_ENTRY_STREAK} na mesma dúzia e indica a entrada nas outras duas opções, sem cobertura do zero e até 3 gales.\n\n` +
             "A análise acompanha resultados ao vivo; a taxa de acerto não é garantida.\n\n" +
             "Envie /stats para consultar as estatísticas de hoje.\n" +
             "Envie /stop para desligar." +

@@ -11,7 +11,7 @@ const HISTORY_CACHE_MS = 10 * 60 * 1_000;
 let historyCache: { expiresAt: number; spins: Spin[] } | null = null;
 
 export const ENTRY_STREAK = 5;
-export const DOZEN_ENTRY_STREAK = 5;
+export const DOZEN_ENTRY_STREAK = 6;
 export const MAX_GALES = 3;
 export const GALE_STAKES_PER_OPTION = [1, 3, 9, 27] as const;
 
